@@ -49,7 +49,7 @@ class Backend:
         self.embedding = embedding
 
     @staticmethod
-    def from_name(*, chat: str | ProviderName, embedding: str | ProviderName) -> "Backend":
+    def from_name(*, chat: str | ProviderName, embedding: str | ProviderName, backend: str | None = None) -> "Backend":
         """Create a Backend instance from provider and model names.
 
         This factory method allows you to instantiate a Backend by specifying
@@ -61,6 +61,7 @@ class Backend:
                 Examples: "openai:gpt-4", "anthropic:claude-3-opus", "ollama".
             embedding: The embedding model identifier in the format "provider:model" or just "provider".
                 Examples: "openai:text-embedding-3-small", "ollama:nomic-embed-text".
+            backend: Inference engine for both models; defaults to BEEAI_BACKEND.
 
         Returns:
             A new Backend instance with the specified chat and embedding models.
@@ -75,10 +76,13 @@ class Backend:
             ...     embedding="ollama:nomic-embed-text"
             ... )
         """
-        return Backend(chat=ChatModel.from_name(chat), embedding=EmbeddingModel.from_name(embedding))
+        return Backend(
+            chat=ChatModel.from_name(chat, backend=backend),
+            embedding=EmbeddingModel.from_name(embedding, backend=backend),
+        )
 
     @staticmethod
-    def from_provider(name: str | ProviderName) -> "Backend":
+    def from_provider(name: str | ProviderName, *, backend: str | None = None) -> "Backend":
         """Create a Backend instance using the same provider for both models.
 
         This is a convenience method for when you want to use the same provider
@@ -87,6 +91,7 @@ class Backend:
         Args:
             name: The provider name (e.g., "openai", "anthropic", "ollama").
                 The provider's default chat and embedding models will be used.
+            backend: Inference engine for both models; defaults to BEEAI_BACKEND.
 
         Returns:
             A new Backend instance with both chat and embedding models from the same provider.
@@ -97,7 +102,7 @@ class Backend:
             >>> # Uses Ollama's default chat and embedding models
             >>> backend = Backend.from_provider("ollama")
         """
-        return Backend.from_name(chat=name, embedding=name)
+        return Backend.from_name(chat=name, embedding=name, backend=backend)
 
     async def clone(self) -> "Backend":
         """Create a deep copy of this Backend instance.

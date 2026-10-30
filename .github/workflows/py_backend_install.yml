@@ -1,0 +1,40 @@
+name: Python - Backend installation isolation
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'python/**'
+      - '.github/workflows/py_backend_install.yml'
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+        backend: [core, litellm, any-llm, both, langchain]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: pip install poetry
+      - run: poetry build
+        working-directory: python
+      - name: Verify isolated wheel installation
+        env:
+          BACKEND: ${{ matrix.backend }}
+          LITELLM_LOCAL_MODEL_COST_MAP: 'True'
+        shell: bash
+        run: |
+          python -m venv /tmp/beeai-install
+          wheel=$(realpath python/dist/*.whl)
+          case "$BACKEND" in
+            core) requirement="$wheel" ;;
+            both) requirement="$wheel[litellm,any-llm]" ;;
+            *) requirement="$wheel[$BACKEND]" ;;
+          esac
+          /tmp/beeai-install/bin/pip install "$requirement"
+          cd /tmp
+          /tmp/beeai-install/bin/python "$GITHUB_WORKSPACE/python/scripts/check_backend_install.py" "$BACKEND"

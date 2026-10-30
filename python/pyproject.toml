@@ -40,7 +40,17 @@ langgraph-checkpoint = {version = ">=4.0.0,<5.0.0", optional = true}
 langsmith = {version = ">=0.8.18,<1.0.0", optional = true}
 # Pinned exactly: litellm 1.107.0 was a malicious release (supply-chain compromise, 2026-10-21).
 # Bump deliberately, only to versions verified as published by the maintainers.
-litellm = "1.100.4"
+litellm = {version = "1.100.4", optional = true}
+any-llm-sdk = {version = "1.40.2", optional = true}
+google-genai = {version = ">=2.17.0,<3", optional = true}
+google-cloud-storage = {version = ">=3,<4", optional = true}
+mistralai = {version = ">=2.4.2,<3", optional = true}
+groq = {version = ">=0.13,<1", optional = true}
+ibm-watsonx-ai = {version = ">=1.1.16,<2", optional = true}
+xai-sdk = {version = ">=1.6.0,<2", optional = true}
+openai = ">=2.20.0,<3.0.0"
+httpx = ">=0.28.0,<1.0"
+python-dotenv = ">=1.0,<2.0"
 llama-index-core = {version = "^0.14.0", optional = true}
 markdown = {version = "^3.8.2", optional = true}
 mcp = {version = "^1.30.0", optional = true}
@@ -90,8 +100,17 @@ pip-audit = "^2.10.0"
 cz-commitizen = { path = "./cz_commitizen", develop = true }
 
 [tool.poetry.extras]
+litellm = ["litellm"]
+any-llm = ["any-llm-sdk"]
+any-llm-gemini = ["any-llm-sdk", "google-genai", "google-cloud-storage"]
+any-llm-vertexai = ["any-llm-sdk", "google-genai", "google-cloud-storage"]
+any-llm-bedrock = ["any-llm-sdk", "boto3"]
+any-llm-mistral = ["any-llm-sdk", "mistralai"]
+any-llm-groq = ["any-llm-sdk", "groq"]
+any-llm-watsonx = ["any-llm-sdk", "ibm-watsonx-ai"]
+any-llm-xai = ["any-llm-sdk", "xai-sdk"]
 transformers = ["transformers", "pillow"]
-huggingface = ["datasets", "transformers"]
+huggingface = ["transformers"]
 search = ["ddgs", "wikipedia-api"]
 duckduckgo = ["ddgs"]
 wikipedia = ["wikipedia-api"]
@@ -116,7 +135,6 @@ all = [
     "langgraph",
     "langgraph-checkpoint",
     "langsmith",
-    "datasets",
     "transformers",
     "ddgs",
     "wikipedia-api",
@@ -127,7 +145,7 @@ all = [
     "a2a-sdk",
     "grpcio-health-checking",
     "fastapi",
-    "llama-index",
+    "llama-index-core",
     "boto3",
     "google-auth",
     "cryptography",

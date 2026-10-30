@@ -20,10 +20,10 @@ from litellm.types.utils import (
 )
 
 from beeai_framework.adapters.anthropic.backend.chat import AnthropicChatModel
-from beeai_framework.adapters.litellm.chat import (
+from beeai_framework.adapters.litellm.chat import LiteLLMChatModel
+from beeai_framework.adapters.shared.chat import (
     _DEFAULT_TIMEOUT_FALLBACK,
     DEFAULT_REQUEST_TIMEOUT_SECONDS,
-    LiteLLMChatModel,
     _parse_timeout_env,
 )
 from beeai_framework.backend.constants import ProviderName
@@ -144,7 +144,7 @@ class TestTransformOutput:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         monkeypatch.setattr(
-            "beeai_framework.adapters.litellm.chat.cost_per_token",
+            "litellm.cost_per_token",
             lambda **_: (0.01, 0.02),
         )
         response = _proxied_response(response_cost=0.123)
@@ -167,7 +167,7 @@ class TestTransformOutput:
         def unmapped(**_: object) -> tuple[float, float]:
             raise Exception("This model isn't mapped yet. model=claude-sonnet-4-5, custom_llm_provider=openai.")
 
-        monkeypatch.setattr("beeai_framework.adapters.litellm.chat.cost_per_token", unmapped)
+        monkeypatch.setattr("litellm.cost_per_token", unmapped)
 
         result = model._transform_output(_proxied_response(response_cost=0.0421))
 
@@ -180,7 +180,7 @@ class TestTransformOutput:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         monkeypatch.setattr(
-            "beeai_framework.adapters.litellm.chat.cost_per_token",
+            "litellm.cost_per_token",
             lambda **_: (0.01, 0.02),
         )
 
@@ -474,7 +474,7 @@ class TestRequestTimeout:
                 choices=[Choices(finish_reason="stop", index=0, message=Message(content="hello", role="assistant"))],
             )
 
-        monkeypatch.setattr("beeai_framework.adapters.litellm.chat.acompletion", fake_acompletion)
+        monkeypatch.setattr("litellm.acompletion", fake_acompletion)
 
         response = await timeout_model.run([UserMessage("hi")])
 
@@ -504,7 +504,7 @@ class TestRequestTimeout:
 
             return _gen()
 
-        monkeypatch.setattr("beeai_framework.adapters.litellm.chat.acompletion", fake_acompletion_stream)
+        monkeypatch.setattr("litellm.acompletion", fake_acompletion_stream)
 
         response = await timeout_model.run([UserMessage("hi")], stream=True)
 
@@ -527,7 +527,7 @@ class TestRequestTimeout:
                 choices=[Choices(finish_reason="stop", index=0, message=Message(content="hello", role="assistant"))],
             )
 
-        monkeypatch.setattr("beeai_framework.adapters.litellm.chat.acompletion", fake_acompletion)
+        monkeypatch.setattr("litellm.acompletion", fake_acompletion)
 
         custom_model = _CustomTimeoutLiteLLMChatModel()
         response = await custom_model.run([UserMessage("hi")])
@@ -568,7 +568,7 @@ class TestStopSequences:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         captured: dict[str, Any] = {}
-        monkeypatch.setattr("beeai_framework.adapters.litellm.chat.acompletion", self._capturing_acompletion(captured))
+        monkeypatch.setattr("litellm.acompletion", self._capturing_acompletion(captured))
 
         await timeout_model.run([UserMessage("hi")], stop_sequences=["q", "quit"])
 
@@ -582,7 +582,7 @@ class TestStopSequences:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         captured: dict[str, Any] = {}
-        monkeypatch.setattr("beeai_framework.adapters.litellm.chat.acompletion", self._capturing_acompletion(captured))
+        monkeypatch.setattr("litellm.acompletion", self._capturing_acompletion(captured))
 
         await _DefaultStopSequencesLiteLLMChatModel().run([UserMessage("hi")])
 
@@ -596,7 +596,7 @@ class TestStopSequences:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         captured: dict[str, Any] = {}
-        monkeypatch.setattr("beeai_framework.adapters.litellm.chat.acompletion", self._capturing_acompletion(captured))
+        monkeypatch.setattr("litellm.acompletion", self._capturing_acompletion(captured))
 
         await _DefaultStopSequencesLiteLLMChatModel().run([UserMessage("hi")], stop_sequences=["stop now"])
 
@@ -610,7 +610,7 @@ class TestStopSequences:
         monkeypatch: pytest.MonkeyPatch,
     ) -> None:
         captured: dict[str, Any] = {}
-        monkeypatch.setattr("beeai_framework.adapters.litellm.chat.acompletion", self._capturing_acompletion(captured))
+        monkeypatch.setattr("litellm.acompletion", self._capturing_acompletion(captured))
 
         await timeout_model.run([UserMessage("hi")])
 
@@ -675,11 +675,13 @@ class TestAnthropicImplicitTemperature:
         captured: dict[str, Any] = {}
         monkeypatch = pytest.MonkeyPatch()
         monkeypatch.setattr(
-            "beeai_framework.adapters.litellm.chat.acompletion",
+            "litellm.acompletion",
             TestStopSequences._capturing_acompletion(captured),
         )
         try:
-            await AnthropicChatModel("claude-sonnet-4-6", api_key="test").run([UserMessage("hi")], **run_kwargs)
+            await AnthropicChatModel("claude-sonnet-4-6", api_key="test", backend="litellm").run(
+                [UserMessage("hi")], **run_kwargs
+            )
         finally:
             monkeypatch.undo()
         return captured

@@ -6,7 +6,7 @@ from typing import ClassVar
 
 from typing_extensions import Unpack
 
-from beeai_framework.adapters.litellm.chat import LiteLLMChatModel
+from beeai_framework.adapters.shared.chat import ProviderChatModel
 from beeai_framework.backend import ChatModelParameters
 from beeai_framework.backend.chat import ChatModelKwargs, ToolChoiceType
 from beeai_framework.backend.constants import ProviderName
@@ -15,7 +15,7 @@ from beeai_framework.logger import Logger
 logger = Logger(__name__)
 
 
-class WatsonxChatModel(LiteLLMChatModel):
+class WatsonxChatModel(ProviderChatModel):
     tool_choice_support: ClassVar[set[ToolChoiceType]] = {"none", "single", "auto"}
 
     @property

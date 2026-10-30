@@ -3,6 +3,7 @@
 
 import contextlib
 import functools
+import hashlib
 import logging
 from abc import abstractmethod
 from collections.abc import AsyncGenerator, Callable
@@ -115,6 +116,9 @@ class ChatModelKwargs(TypedDict, total=False):
     """
     Cache implementation for storing and retrieving model outputs.
     """
+
+    backend: str
+    """Inference backend selection; overrides BEEAI_BACKEND."""
 
     settings: dict[str, Any]
     """
@@ -536,7 +540,13 @@ class ChatModel(Runnable[ChatModelOutput]):
         model_input, model_response_config = self._prepare_model_input(input, kwargs)
         model_input_messages_backup = model_input.messages.copy()
 
-        cache_entry = CacheEntry(self.cache, key=to_json(model_input, exclude_none=True))
+        cache_key = to_json(model_input, exclude_none=True)
+        if backend := getattr(self, "backend", None):
+            identity = to_json(
+                {"backend": backend, "provider": self.provider_id, "model": self.model_id, "settings": self._settings}
+            )
+            cache_key = hashlib.sha256(identity.encode()).hexdigest() + ":" + cache_key
+        cache_entry = CacheEntry(self.cache, key=cache_key)
 
         try:
             context = RunContext.get()
@@ -752,6 +762,7 @@ class ChatModel(Runnable[ChatModelOutput]):
         name: str | ProviderName,
         options: ModelLike[ChatModelParameters] | None = None,
         /,
+        backend: str | None = None,
         **kwargs: Any,
     ) -> "ChatModel":
         """Create a ChatModel instance from a provider and model name.
@@ -765,6 +776,7 @@ class ChatModel(Runnable[ChatModelOutput]):
                 Examples: "openai:gpt-4", "anthropic:claude-3-opus", "ollama:llama2"
             options: Optional parameters for the model. Can be a ChatModelParameters
                 instance or a dictionary of options.
+            backend: Inference engine (litellm or any-llm); defaults to BEEAI_BACKEND.
             **kwargs: Additional keyword arguments passed to the model constructor.
                 See ChatModelKwargs for available options.
 
@@ -794,6 +806,9 @@ class ChatModel(Runnable[ChatModelOutput]):
             kwargs["parameters"] = to_model(ChatModelParameters, options)
         elif options:
             kwargs.update(options)
+
+        if backend is not None:
+            kwargs["backend"] = backend
 
         return TargetChatModel(parsed_model.model_id, **kwargs)  # type: ignore
 

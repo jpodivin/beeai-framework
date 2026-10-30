@@ -6,8 +6,8 @@ import os
 from dotenv import load_dotenv
 from typing_extensions import Unpack
 
-from beeai_framework.adapters.litellm.chat import LiteLLMChatModel
-from beeai_framework.adapters.litellm.utils import parse_extra_headers
+from beeai_framework.adapters.shared.chat import ProviderChatModel
+from beeai_framework.adapters.shared.utils import parse_extra_headers
 from beeai_framework.backend.chat import ChatModelKwargs
 from beeai_framework.backend.constants import ProviderName
 from beeai_framework.logger import Logger
@@ -16,7 +16,7 @@ logger = Logger(__name__)
 load_dotenv()
 
 
-class AzureOpenAIChatModel(LiteLLMChatModel):
+class AzureOpenAIChatModel(ProviderChatModel):
     @property
     def provider_id(self) -> ProviderName:
         return "azure_openai"

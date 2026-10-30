@@ -46,6 +46,19 @@ BeeAI Framework is a comprehensive toolkit for building intelligent, autonomous 
 pip install beeai-framework
 ```
 
+The base installation contains no inference backend. Install and select one before
+running provider models:
+
+```shell
+pip install 'beeai-framework[any-llm]'
+export BEEAI_BACKEND=any-llm
+# Alternatively: pip install 'beeai-framework[litellm]'; export BEEAI_BACKEND=litellm
+```
+
+You can also pass `backend="any-llm"` or `backend="litellm"` to provider model
+constructors and factories. LiteLLM remains pinned exactly to `1.100.4`.
+See [backend installation, migration, and limitations](docs/inference-backends.md).
+
 ### Multi-Agent Example
 
 ```py

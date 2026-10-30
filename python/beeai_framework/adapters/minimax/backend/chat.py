@@ -5,7 +5,8 @@ import os
 
 from typing_extensions import Unpack
 
-from beeai_framework.adapters.litellm import LiteLLMChatModel, utils
+from beeai_framework.adapters.shared import utils
+from beeai_framework.adapters.shared.chat import ProviderChatModel
 from beeai_framework.backend.chat import ChatModelKwargs
 from beeai_framework.backend.constants import ProviderName
 from beeai_framework.logger import Logger
@@ -43,7 +44,7 @@ def resolve_minimax_base_url(region: str | None) -> str:
         ) from None
 
 
-class MiniMaxChatModel(LiteLLMChatModel):
+class MiniMaxChatModel(ProviderChatModel):
     """
     A chat model implementation for the MiniMax provider, leveraging LiteLLM.
 

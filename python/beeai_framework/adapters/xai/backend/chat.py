@@ -5,7 +5,7 @@ import os
 
 from typing_extensions import Unpack
 
-from beeai_framework.adapters.litellm.chat import LiteLLMChatModel
+from beeai_framework.adapters.shared.chat import ProviderChatModel
 from beeai_framework.backend.chat import ChatModelKwargs
 from beeai_framework.backend.constants import ProviderName
 from beeai_framework.logger import Logger
@@ -13,7 +13,7 @@ from beeai_framework.logger import Logger
 logger = Logger(__name__)
 
 
-class XAIChatModel(LiteLLMChatModel):
+class XAIChatModel(ProviderChatModel):
     @property
     def provider_id(self) -> ProviderName:
         return "xai"

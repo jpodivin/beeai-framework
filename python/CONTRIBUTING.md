@@ -81,6 +81,14 @@ Some tasks to get you started:
 >
 > To run E2E tests locally, you must have an Ollama instance running with the following models: `llama3.1:8b` and `granite4:latest`.
 
+## Backend migration checks
+
+Install both inference extras for the development test suite. Historical tests
+select LiteLLM through the test configuration; application code must select a
+backend explicitly or through `BEEAI_BACKEND`. Run the isolated llama.cpp parity
+suite using the [backend testing instructions](docs/inference-backends.md).
+Keep the exact LiteLLM security pin unchanged.
+
 ## Conventional Commits
 
 We use [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/#summary) to structure our commit messages. Please use the following format:

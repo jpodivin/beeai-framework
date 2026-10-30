@@ -29,7 +29,7 @@ except ModuleNotFoundError as e:
         "'pip install \"beeai-framework[transformers]\" peft outlines'."
     ) from e
 
-from beeai_framework.adapters.litellm.utils import to_strict_json_schema
+from beeai_framework.adapters.shared.utils import to_strict_json_schema
 from beeai_framework.adapters.transformers.backend._utils import (
     CustomStoppingCriteria,
     get_do_sample,

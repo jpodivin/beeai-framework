@@ -6,13 +6,11 @@ import os
 from collections.abc import AsyncGenerator
 from typing import Any
 
-import litellm.exceptions
-from litellm.exceptions import BadRequestError, MidStreamFallbackError
 from pydantic import BaseModel
 from typing_extensions import Unpack, override
 
 from beeai_framework.adapters.groq.backend._errors import GroqChatModelError
-from beeai_framework.adapters.litellm.chat import LiteLLMChatModel
+from beeai_framework.adapters.shared.chat import ProviderChatModel
 from beeai_framework.backend import AssistantMessage, ChatModelOutput
 from beeai_framework.backend.chat import ChatModelKwargs
 from beeai_framework.backend.constants import ProviderName
@@ -27,7 +25,7 @@ from beeai_framework.utils.schema import SimplifyJsonSchemaConfig, simplify_json
 logger = Logger(__name__)
 
 
-class GroqChatModel(LiteLLMChatModel):
+class GroqChatModel(ProviderChatModel):
     @property
     def provider_id(self) -> ProviderName:
         return "groq"
@@ -54,7 +52,13 @@ class GroqChatModel(LiteLLMChatModel):
     ) -> ChatModelOutput:
         try:
             return await super()._create(input, run)
-        except BadRequestError as ex:
+        except Exception as ex:
+            if self.backend != "litellm":
+                raise
+            from litellm.exceptions import BadRequestError
+
+            if not isinstance(ex, BadRequestError):
+                raise
             try:
                 formated_err = GroqChatModelError.parse_from_litellm_error(ex.message)
             except Exception:
@@ -75,7 +79,13 @@ class GroqChatModel(LiteLLMChatModel):
         try:
             async for chunk in super()._create_stream(input, ctx):
                 yield chunk
-        except MidStreamFallbackError as e:
+        except Exception as e:
+            if self.backend != "litellm":
+                raise
+            import litellm.exceptions
+
+            if not isinstance(e, litellm.exceptions.MidStreamFallbackError):
+                raise
             source_exc = e.original_exception
             if not isinstance(source_exc, litellm.exceptions.APIError):
                 raise e

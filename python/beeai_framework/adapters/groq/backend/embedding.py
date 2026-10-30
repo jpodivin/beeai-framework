@@ -3,12 +3,12 @@
 
 from typing_extensions import Unpack
 
-from beeai_framework.adapters.litellm.embedding import LiteLLMEmbeddingModel
+from beeai_framework.adapters.shared.embedding import ProviderEmbeddingModel
 from beeai_framework.backend.constants import ProviderName
 from beeai_framework.backend.embedding import EmbeddingModelKwargs
 
 
-class GroqEmbeddingModel(LiteLLMEmbeddingModel):
+class GroqEmbeddingModel(ProviderEmbeddingModel):
     """Groq does not expose a text embeddings API.
 
     This class exists only to surface a clear, actionable error instead of a cryptic

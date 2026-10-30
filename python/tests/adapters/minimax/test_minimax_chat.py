@@ -92,7 +92,7 @@ class TestMiniMaxChatModelInit:
             # Remove any existing MINIMAX_API_KEY
             os.environ.pop("MINIMAX_API_KEY", None)
             with pytest.raises(ValueError, match=r"api_key.*required"):
-                MiniMaxChatModel()
+                MiniMaxChatModel(backend="litellm")
 
     @patch.dict(os.environ, {"MINIMAX_API_KEY": "test-key-123"})
     def test_explicit_api_key(self) -> None:

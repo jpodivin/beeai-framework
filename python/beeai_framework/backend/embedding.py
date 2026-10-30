@@ -40,6 +40,9 @@ class EmbeddingModelKwargs(TypedDict, total=False):
     List of middleware to apply during model execution.
     """
 
+    backend: str
+    """Inference backend selection; overrides BEEAI_BACKEND."""
+
     settings: dict[str, Any]
     """
     Additional provider-specific settings.
@@ -222,7 +225,7 @@ class EmbeddingModel(ABC):
         )
 
     @staticmethod
-    def from_name(name: str | ProviderName, **kwargs: Any) -> "EmbeddingModel":
+    def from_name(name: str | ProviderName, *, backend: str | None = None, **kwargs: Any) -> "EmbeddingModel":
         """Create an EmbeddingModel instance from a provider and model name.
 
         This factory method allows you to instantiate an embedding model by specifying
@@ -232,6 +235,7 @@ class EmbeddingModel(ABC):
         Args:
             name: The model identifier in the format "provider:model" or just "provider".
                 Examples: "openai:text-embedding-3-small", "ollama:nomic-embed-text"
+            backend: Inference engine (litellm or any-llm); defaults to BEEAI_BACKEND.
             **kwargs: Additional keyword arguments passed to the model constructor.
                 See EmbeddingModelKwargs for available options.
 
@@ -251,6 +255,8 @@ class EmbeddingModel(ABC):
             ...     settings={"dimensions": 512}
             ... )
         """
+        if backend is not None:
+            kwargs["backend"] = backend
         parsed_model = parse_model(name)
         TargetChatModel: type = load_model(parsed_model.provider_id, "embedding")  # noqa: N806
         return TargetChatModel(parsed_model.model_id, **kwargs)  # type: ignore

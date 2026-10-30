@@ -5,12 +5,12 @@ import os
 
 from typing_extensions import Unpack
 
-from beeai_framework.adapters.litellm.embedding import LiteLLMEmbeddingModel
+from beeai_framework.adapters.shared.embedding import ProviderEmbeddingModel
 from beeai_framework.backend.constants import ProviderName
 from beeai_framework.backend.embedding import EmbeddingModelKwargs
 
 
-class WatsonxEmbeddingModel(LiteLLMEmbeddingModel):
+class WatsonxEmbeddingModel(ProviderEmbeddingModel):
     @property
     def provider_id(self) -> ProviderName:
         return "watsonx"

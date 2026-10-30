@@ -140,3 +140,9 @@ depends = ["python:check"]
 depends = ["python:setup"]
 dir = "{{config_root}}/python"
 run = "poetry run cz check --allow-abort --commit-msg-file ../.git/COMMIT_EDITMSG"
+
+# Dedicated live llama.cpp parity suite. Endpoints are supplied by the caller.
+["python:test:parity"]
+depends = ["python:setup"]
+dir = "{{config_root}}/python"
+run = "poetry run pytest tests/backend/test_backend_parity_e2e.py"
